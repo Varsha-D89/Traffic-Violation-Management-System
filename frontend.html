@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Traffic Violation Management System</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+    <style>
+         :root {
+            --bg: #131314;
+            --panel: #fff;
+            --ink: #1c2128;
+            --mute: #5d6671;
+            --line: #d5d9de;
+            --road: #222a33;
+            --paint: #f2c230;
+            --red: #c4372c;
+            --green: #1f7a4d;
+            --blue: #2b5fa8;
+            --tint: #f5f6f7;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+        
+        @media (prefers-color-scheme:dark) {
+             :root:not([data-theme="light"]) {
+                --bg: #14181d;
+                --panel: #1d232a;
+                --ink: #e8ebee;
+                --mute: #98a1ab;
+                --line: #323a43;
+                --road: #0d1014;
+                --red: #e5594d;
+                --green: #4cc28a;
+                --blue: #6f9ee0;
+                --tint: #242b33
+            }
+        }
+        
+        :root[data-theme="dark"] {
+            --bg: #14181d;
+            --panel: #1d232a;
+            --ink: #e8ebee;
+            --mute: #98a1ab;
+            --line: #323a43;
+            --road: #0d1014;
+            --red: #e5594d;
+            --green: #4cc28a;
+            --blue: #6f9ee0;
+            --tint: #242b33
+        }
+        
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 15px/1.5 Barlow, system-ui, sans-serif
+        }
+        
+        h1,
+        h2,
+        h3 {
+            font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+            margin: 0;
+            letter-spacing: .01em
+        }
+        
+        header {
+            background: var(--road);
+            color: #fff;
+            border-bottom: 5px solid var(--paint)
+        }
+        
+        .top {
+            max-width: 1100px;
+            margin: auto;
+            padding: 14px 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+        
+        .top h1 {
+            font-size: 26px;
+            flex: 1
+        }
+        
+        .badge {
+            background: var(--paint);
+            color: #222;
+            font: 700 15px 'Barlow Condensed', sans-serif;
+            padding: 3px 9px;
+            border-radius: 3px
+        }
+        
+        nav {
+            max-width: 1100px;
+            margin: auto;
+            display: flex;
+            gap: 2px;
+            padding: 10px 16px 0;
+            overflow-x: auto
+        }
+        
+        nav button {
+            background: none;
+            border: 0;
+            color: #b9c0c8;
+            padding: 9px 16px;
+            font: 600 17px 'Barlow Condensed', sans-serif;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            white-space: nowrap
+        }
+        
+        nav button[aria-selected=true] {
+            background: var(--bg);
+            color: var(--ink)
+        }
+        
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 18px 16px 40px
+        }
+        
+        .grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr))
+        }
+        
+        .stat {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-left: 5px solid var(--paint);
+            padding: 12px 14px;
+            border-radius: 4px
+        }
+        
+        .stat b {
+            display: block;
+            font: 700 32px 'Barlow Condensed', sans-serif;
+            line-height: 1.1
+        }
+        
+        .stat span {
+            color: var(--mute);
+            font-size: 13px
+        }
+        
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 16px;
+            margin-top: 14px
+        }
+        
+        .panel h2 {
+            font-size: 21px;
+            margin-bottom: 10px
+        }
+        
+        .two {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: 1fr 1fr
+        }
+        
+        @media(max-width:760px) {
+            .two {
+                grid-template-columns: 1fr
+            }
+        }
+        
+        .bar {
+            display: grid;
+            grid-template-columns: 130px 1fr 34px;
+            gap: 8px;
+            align-items: center;
+            margin: 7px 0;
+            font-size: 13px
+        }
+        
+        .bar i {
+            display: block;
+            height: 14px;
+            background: var(--road);
+            border-radius: 2px;
+            min-width: 3px
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px
+        }
+        
+        input,
+        select,
+        textarea {
+            font: inherit;
+            color: var(--ink);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 8px 10px;
+            min-width: 0
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus,
+        button:focus-visible {
+            outline: 3px solid var(--paint);
+            outline-offset: 1px
+        }
+        
+        .toolbar input {
+            flex: 1;
+            min-width: 180px
+        }
+        
+        button.btn {
+            font: 600 16px 'Barlow Condensed', sans-serif;
+            letter-spacing: .02em;
+            border: 0;
+            border-radius: 4px;
+            padding: 8px 16px;
+            background: var(--road);
+            color: #fff;
+            cursor: pointer
+        }
+        
+        button.btn.pri {
+            background: var(--paint);
+            color: #222
+        }
+        
+        button.btn.ghost {
+            background: var(--tint);
+            color: var(--ink);
+            border: 1px solid var(--line)
+        }
+        
+        button.btn.danger {
+            background: var(--red)
+        }
+        
+        button.sm {
+            padding: 4px 10px;
+            font-size: 14px
+        }
+        
+        .wrap {
+            overflow-x: auto
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px
+        }
+        
+        th {
+            text-align: left;
+            font: 600 15px 'Barlow Condensed', sans-serif;
+            color: var(--mute);
+            border-bottom: 2px solid var(--line);
+            padding: 8px 10px;
+            white-space: nowrap
+        }
+        
+        td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle
+        }
+        
+        tr:hover td {
+            background: var(--tint)
+        }
+        
+        .plate {
+            font: 700 15px 'Barlow Condensed', sans-serif;
+            letter-spacing: .08em;
+            background: var(--paint);
+            color: #222;
+            padding: 2px 7px;
+            border-radius: 3px;
+            white-space: nowrap
+        }
+        
+        .tag {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid currentColor;
+            white-space: nowrap
+        }
+        
+        .Unpaid {
+            color: var(--red)
+        }
+        
+        .Paid {
+            color: var(--green)
+        }
+        
+        .Contested {
+            color: var(--blue)
+        }
+        
+        .form {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))
+        }
+        
+        label {
+            display: grid;
+            gap: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mute)
+        }
+        
+        label.full {
+            grid-column: 1/-1
+        }
+        
+        .empty {
+            text-align: center;
+            color: var(--mute);
+            padding: 28px
+        }
+        
+        dialog {
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 20px;
+            max-width: 480px;
+            width: calc(100% - 28px);
+            background: var(--panel);
+            color: var(--ink)
+        }
+        
+        dialog::backdrop {
+            background: rgba(0, 0, 0, .55)
+        }
+        
+        dl {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 6px 10px;
+            margin: 12px 0
+        }
+        
+        dt {
+            color: var(--mute)
+        }
+        
+        dd {
+            margin: 0
+        }
+        
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            background: var(--road);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 4px;
+            border-left: 5px solid var(--paint);
+            z-index: 9
+        }
+        
+        .warn {
+            color: var(--red);
+            font-weight: 600;
+            font-size: 12px
+        }
+        
+        @media(prefers-reduced-motion:no-preference) {
+            .toast {
+                animation: in .2s
+            }
+            @keyframes in {
+                from {
+                    opacity: 0;
+                    transform: translate(-50%, 8px)
+                }
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="top">
+            <h1>Traffic Violation Management</h1><span class="badge" id="today"></span>
+            <button class="btn ghost sm" id="themeBtn" aria-label="Toggle theme">Theme</button></div>
+        <nav role="tablist" id="tabs">
+            <button role="tab" data-t="dash" aria-selected="true">Dashboard</button>
+            <button role="tab" data-t="list" aria-selected="false">Violations</button>
+            <button role="tab" data-t="new" aria-selected="false">Record violation</button>
+            <button role="tab" data-t="off" aria-selected="false">Vehicles</button>
+        </nav>
+    </header>
+    <main>
+        <section id="dash"></section>
+        <section id="list" hidden>
+            <div class="toolbar">
+                <input id="q" type="search" placeholder="Search plate, driver, location or ticket no." aria-label="Search">
+                <select id="fs" aria-label="Status"><option value="">All statuses</option><option>Unpaid</option><option>Paid</option><option>Contested</option></select>
+                <select id="ft" aria-label="Type"><option value="">All violations</option></select>
+                <button class="btn ghost" id="csv">Export CSV</button>
+            </div>
+            <div class="panel wrap" style="margin:0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Date</th>
+                            <th>Plate</th>
+                            <th>Driver</th>
+                            <th>Violation</th>
+                            <th>Fine</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+                <div id="none" class="empty" hidden>No violations match. Clear the filters or record a new one.</div>
+            </div>
+        </section>
+        <section id="new" hidden>
+            <div class="panel" style="margin:0">
+                <h2>Record a violation</h2>
+                <form id="f" class="form" novalidate>
+                    <label>Vehicle plate<input name="plate" required placeholder="KA01AB1234" maxlength="12"></label>
+                    <label>Driver name<input name="driver" required></label>
+                    <label>Licence number<input name="lic" placeholder="Optional"></label>
+                    <label>Violation<select name="type" id="type" required></select></label>
+                    <label>Fine (₹)<input name="fine" type="number" min="0" required></label>
+                    <label>Date and time<input name="date" type="datetime-local" required></label>
+                    <label>Location<input name="loc" required placeholder="Road or junction"></label>
+                    <label>Officer<input name="officer" placeholder="Name or badge no."></label>
+                    <label class="full">Notes<textarea name="note" rows="2"></textarea></label>
+                    <div class="full"><button class="btn pri" type="submit">Save violation</button> <button class="btn ghost" type="reset" id="rst">Clear</button> <span id="err" class="warn"></span></div>
+                </form>
+            </div>
+        </section>
+        <section id="off" hidden>
+            <div class="panel wrap" style="margin:0">
+                <h2>Vehicles by violation history</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Plate</th>
+                            <th>Driver</th>
+                            <th>Violations</th>
+                            <th>Total fines</th>
+                            <th>Outstanding</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="orows"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <dialog id="dlg"></dialog>
+    <script>
+        const TYPES = {
+            "Over-speeding": 1000,
+            "Red light jumping": 1500,
+            "No helmet": 500,
+            "No seat belt": 1000,
+            "Wrong-side driving": 1000,
+            "Illegal parking": 500,
+            "Using mobile while driving": 1000,
+            "Driving without licence": 5000,
+            "Drunk driving": 10000,
+            "No insurance": 2000
+        };
+        const KEY = "tvms.v1";
+        let data = [];
+        const $ = s => document.querySelector(s);
+        const inr = n => "₹" + Number(n).toLocaleString("en-IN");
+        const esc = s => String(s ? ? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[c]));
+        const fmt = d => new Date(d).toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+        function seed() {
+            const now = Date.now(),
+                day = 864e5;
+            const s = [
+                ["KA01AB1234", "Ravi Kumar", "Over-speeding", "Outer Ring Road", "Unpaid", 2],
+                ["KA05MN9087", "Anita Rao", "No helmet", "MG Road", "Paid", 6],
+                ["KA03CD4521", "Imran Sheikh", "Red light jumping", "Silk Board Junction", "Unpaid", 9],
+                ["KA01AB1234", "Ravi Kumar", "Illegal parking", "Brigade Road", "Unpaid", 15],
+                ["KA02XY7788", "Priya Nair", "Using mobile while driving", "Indiranagar 100ft Rd", "Contested", 20],
+                ["KA09ZZ1010", "Suresh Babu", "No seat belt", "Hebbal Flyover", "Paid", 27],
+                ["KA01AB1234", "Ravi Kumar", "Wrong-side driving", "Koramangala 80ft Rd", "Unpaid", 33]
+            ];
+            return s.map((r, i) => ({
+                id: "TV-" + (1001 + i),
+                plate: r[0],
+                driver: r[1],
+                lic: "",
+                type: r[2],
+                fine: TYPES[r[2]],
+                date: new Date(now - r[5] * day).toISOString(),
+                loc: r[3],
+                officer: "Badge 40" + i,
+                note: "",
+                status: r[4]
+            }));
+        }
+
+        function load() {
+            try {
+                const r = localStorage.getItem(KEY);
+                data = r ? JSON.parse(r) : seed()
+            } catch (e) {
+                data = seed()
+            }
+        }
+
+        function save() {
+            try {
+                localStorage.setItem(KEY, JSON.stringify(data))
+            } catch (e) {}
+        }
+
+        function toast(m) {
+            const t = document.createElement("div");
+            t.className = "toast";
+            t.textContent = m;
+            document.body.append(t);
+            setTimeout(() => t.remove(), 2200)
+        }
+
+        /* tabs */
+        function show(t) {
+            document.querySelectorAll("main>section").forEach(s => s.hidden = s.id !== t);
+            document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
+            render()
+        }
+        $("#tabs").onclick = e => {
+            if (e.target.dataset.t) show(e.target.dataset.t)
+        };
+
+        /* dashboard */
+        function dash() {
+            const un = data.filter(v => v.status === "Unpaid"),
+                pd = data.filter(v => v.status === "Paid"),
+                ct = data.filter(v => v.status === "Contested");
+            const sum = a => a.reduce((n, v) => n + Number(v.fine), 0);
+            const by = {};
+            data.forEach(v => by[v.type] = (by[v.type] || 0) + 1);
+            const rows = Object.entries(by).sort((a, b) => b[1] - a[1]),
+                max = rows[0] ? rows[0][1] : 1;
+            const recent = [...data].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+            $("#dash").innerHTML = `<div class="grid">
+   <div class="stat"><b>${data.length}</b><span>Total violations</span></div>
+   <div class="stat"><b>${inr(sum(un))}</b><span>Outstanding · ${un.length} unpaid</span></div>
+   <div class="stat"><b>${inr(sum(pd))}</b><span>Collected · ${pd.length} paid</span></div>
+   <div class="stat"><b>${ct.length}</b><span>Under contest</span></div></div>
+  <div class="two"><div class="panel"><h2>Violations by type</h2>${rows.map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${n/max*100}%"></i><b>${n}</b></div>`).join("")||'<div class="empty">No data yet.</div>'}</div>
+  <div class="panel"><h2>Latest violations</h2>${recent.map(v=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><span><span class="plate">${esc(v.plate)}</span> ${esc(v.type)}</span><span class="tag ${v.status}">${v.status}</span></div>`).join("")||'<div class="empty">Nothing recorded.</div>'}</div></div>`;
+}
+
+/* list */
+function filtered(){
+  const q=$("#q").value.trim().toLowerCase(),s=$("#fs").value,t=$("#ft").value;
+  return data.filter(v=>(!s||v.status===s)&&(!t||v.type===t)&&(!q||[v.plate,v.driver,v.loc,v.id].join(" ").toLowerCase().includes(q))).sort((a,b)=>new Date(b.date)-new Date(a.date));
+}
+function list(){
+  const r=filtered();$("#none").hidden=r.length>0;
+  $("#rows").innerHTML=r.map(v=>`<tr><td>${v.id}</td><td>${fmt(v.date)}</td><td><span class="plate">${esc(v.plate)}</span></td><td>${esc(v.driver)}</td><td>${esc(v.type)}</td><td>${inr(v.fine)}</td><td><span class="tag ${v.status}">${v.status}</span></td><td><button class="btn ghost sm" data-v="${v.id}">Open</button></td></tr>`).join("");
+}
+$("#rows").onclick=e=>{const id=e.target.dataset.v;if(id)detail(id)};
+["#q","#fs","#ft"].forEach(s=>$(s).oninput=list);
+
+function detail(id){
+  const v=data.find(x=>x.id===id);if(!v)return;const d=$("#dlg");
+  d.innerHTML=`<h2>${v.id} <span class="tag ${v.status}">${v.status}</span></h2><dl>
+   <dt>Plate</dt><dd><span class="plate">${esc(v.plate)}</span></dd><dt>Driver</dt><dd>${esc(v.driver)} ${v.lic?"("+esc(v.lic)+")":""}</dd>
+   <dt>Violation</dt><dd>${esc(v.type)}</dd><dt>Fine</dt><dd>${inr(v.fine)}</dd><dt>When</dt><dd>${fmt(v.date)}</dd>
+   <dt>Where</dt><dd>${esc(v.loc)}</dd><dt>Officer</dt><dd>${esc(v.officer)||"—"}</dd><dt>Notes</dt><dd>${esc(v.note)||"—"}</dd></dl>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+   ${v.status!=="Paid"?'<button class="btn pri" data-a="Paid">Mark as paid</button>':""}
+   ${v.status==="Unpaid"?'<button class="btn" data-a="Contested">Mark as contested</button>':""}
+   ${v.status==="Contested"?'<button class="btn" data-a="Unpaid">Reject contest</button>':""}
+   <button class="btn danger" data-a="del">Delete</button><button class="btn ghost" data-a="x">Close</button></div>`;
+  d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+    if(a==="del"){if(!confirm("Delete "+v.id+"? This cannot be undone."))return;data=data.filter(x=>x.id!==id);toast("Violation deleted")}
+    else if(a!=="x"){v.status=a;toast(a==="Paid"?"Payment recorded":"Status set to "+a)}
+    save();d.close();render()};
+  d.showModal();
+}
+
+/* new */
+function initForm(){
+  $("#type").innerHTML=Object.keys(TYPES).map(k=>`<option>${k}</option>`).join("");
+  $("#ft").innerHTML+=Object.keys(TYPES).map(k=>`<option>${k}</option>`).join("");
+  setDefaults();
+}
+function setDefaults(){
+  const f=$("#f"),n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());
+  setTimeout(()=>{f.date.value=n.toISOString().slice(0,16);f.fine.value=TYPES[f.type.value]},0);
+}
+$("#type").onchange=e=>$("#f").fine.value=TYPES[e.target.value];
+$("#rst").onclick=setDefaults;
+$("#f").onsubmit=e=>{
+  e.preventDefault();const f=e.target,err=$("#err");
+  const plate=f.plate.value.replace(/\s/g,"").toUpperCase();
+  if(!/^[A-Z0-9-]{4,12}$/.test(plate)){err.textContent="Enter a valid plate, such as KA01AB1234.";return}
+  if(!f.driver.value.trim()||!f.loc.value.trim()||f.fine.value===""){err.textContent="Fill in driver, location and fine.";return}
+  err.textContent="";
+  const next=Math.max(1000,...data.map(v=>parseInt(v.id.split("-")[1])))+1;
+  data.push({id:"TV-"+next,plate,driver:f.driver.value.trim(),lic:f.lic.value.trim(),type:f.type.value,fine:+f.fine.value,date:new Date(f.date.value).toISOString(),loc:f.loc.value.trim(),officer:f.officer.value.trim(),note:f.note.value.trim(),status:"Unpaid"});
+  save();f.reset();setDefaults();toast("Violation TV-"+next+" saved");show("list");
+};
+
+/* vehicles */
+function offenders(){
+  const m={};data.forEach(v=>{const o=m[v.plate]||(m[v.plate]={plate:v.plate,driver:v.driver,n:0,tot:0,due:0});o.n++;o.tot+=+v.fine;if(v.status!=="Paid")o.due+=+v.fine});
+  const r=Object.values(m).sort((a,b)=>b.n-a.n);
+  $("#orows").innerHTML=r.map(o=>`<tr><td><span class="plate">${esc(o.plate)}</span></td><td>${esc(o.driver)}</td><td>${o.n} ${o.n>=3?'<span class="warn">Repeat offender</span>':""}</td><td>${inr(o.tot)}</td><td>${inr(o.due)}</td><td><button class="btn ghost sm" data-p="${esc(o.plate)}">View tickets</button></td></tr>`).join("")||'<tr><td colspan="6" class="empty">No vehicles recorded.</td></tr>';
+}
+$("#orows").onclick=e=>{const p=e.target.dataset.p;if(p){$("#q").value=p;show("list")}};
+
+/* csv */
+$("#csv").onclick=()=>{
+  const h=["Ticket","Date","Plate","Driver","Licence","Violation","Fine","Location","Officer","Status"];
+  const c=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
+  const csv=[h.join(",")].concat(filtered().map(v=>[v.id,v.date,v.plate,v.driver,v.lic,v.type,v.fine,v.loc,v.officer,v.status].map(c).join(","))).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="violations.csv";a.click();
+};
+
+/* theme */
+$("#themeBtn").onclick=()=>{const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue("--bg").trim()==="#14181d";r.dataset.theme=dark?"light":"dark"};
+
+function render(){dash();list();offenders()}
+$("#today").textContent=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+load();initForm();render();
+    </script>
+</body>
+
+</html>
